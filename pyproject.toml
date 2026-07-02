@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "py2wgsl"
+dynamic = ["version"]
+description = "Compile a restricted subset of Python into WGSL compute shaders that run on WebGPU"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Warppool" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["webgpu", "wgsl", "compiler", "gpu", "compute-shader", "transpiler"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Code Generators",
+]
+
+[project.optional-dependencies]
+# For executing compiled kernels from Python (as opposed to in a browser).
+gpu = ["wgpu>=0.15"]
+
+[project.urls]
+Homepage = "https://github.com/warppool/py2wgsl"
+Source = "https://github.com/warppool/py2wgsl"
+Issues = "https://github.com/warppool/py2wgsl/issues"
+
+[tool.hatch.version]
+path = "py2wgsl/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["py2wgsl"]
+
+[tool.hatch.build.targets.sdist]
+include = ["py2wgsl", "tests"]
