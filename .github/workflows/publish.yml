@@ -1,0 +1,59 @@
+# Publish py2wgsl to PyPI using Trusted Publishing (OIDC).
+#
+# No API tokens are stored in GitHub: PyPI trusts this repo's workflow
+# identity directly. One-time setup on pypi.org (Account -> Publishing ->
+# Add a new pending publisher):
+#   project:     py2wgsl
+#   owner:       warppool
+#   repository:  py2wgsl
+#   workflow:    publish.yml
+#   environment: pypi
+#
+# Runs when a GitHub release is published (or manually via workflow_dispatch).
+
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Test and build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: |
+          python -m pip install pytest
+          python -m pytest tests/ -v
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    # The 'pypi' environment lets you add required reviewers or deployment
+    # protection rules on GitHub as an extra gate before anything ships.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/py2wgsl
+    permissions:
+      id-token: write # required for OIDC Trusted Publishing; no token secrets
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
